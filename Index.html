@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stone Paper Scissors - Online 2 Player</title>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .card {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            font-size: 1.65rem;
+            color: #38bdf8;
+            margin-bottom: 18px;
+        }
+        .setup-box {
+            background: #0f172a;
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            margin-bottom: 15px;
+        }
+        .code-display {
+            font-size: 1.6rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #4ade80;
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            user-select: all;
+            border: 1px dashed #4ade80;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #1e293b;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .btn {
+            background: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+        .btn:hover { background: #7dd3fc; }
+        .btn-green {
+            background: #22c55e;
+            color: #052e16;
+        }
+        .btn-green:hover { background: #4ade80; }
+        .btn-secondary {
+            background: #334155;
+            color: white;
+        }
+        .btn-secondary:hover { background: #475569; }
+        .hidden { display: none; }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+        .score-box span:first-child { font-size: 0.85rem; color: #94a3b8; display: block; }
+        .score-box span:last-child { font-size: 1.9rem; font-weight: bold; }
+        .battle-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            padding: 0 15px;
+        }
+        .hand {
+            font-size: 3.5rem;
+            background: #334155;
+            width: 92px;
+            height: 92px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .status-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 32px;
+            margin-bottom: 20px;
+            color: #facc15;
+        }
+        .win { color: #4ade80 !important; }
+        .lose { color: #f87171 !important; }
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .choice-btn {
+            background: #334155;
+            border: 2px solid #475569;
+            font-size: 2.3rem;
+            width: 78px;
+            height: 78px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .choice-btn:hover:not(:disabled) {
+            background: #38bdf8;
+            transform: translateY(-4px);
+        }
+        .choice-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 7px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Stone Paper Scissors</h1>
+
+    <div id="lobby-screen">
+        <div class="setup-box">
+            <p style="color: #94a3b8; font-size: 0.9rem;">Apne dost ko invite karein:</p>
+            <div class="code-display" id="my-room-code">Loading...</div>
+            <button class="btn btn-green" onclick="shareLink()">Direct Invite Link Share Karein</button>
+            <button class="btn btn-secondary" onclick="copyCode()">Sirf Code Copy Karein</button>
+        </div>
+
+        <p style="margin: 10px 0; color: #64748b; font-weight: bold;">— YA FIR —</p>
+
+        <div class="setup-box">
+            <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 8px;">Dost ka Code Daal Kar Join Karein:</p>
+            <input type="text" id="join-code-input" placeholder="Jaise: SPS-4821" maxlength="8">
+            <button class="btn" onclick="joinRoom()">Room Join Karein</button>
+        </div>
+        <p id="conn-status" style="font-size: 0.9rem; color: #38bdf8; margin-top: 8px;"></p>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div class="scoreboard">
+            <div class="score-box">
+                <span>Aap (You)</span>
+                <span id="my-score">0</span>
+            </div>
+            <div class="score-box">
+                <span>Dost (Friend)</span>
+                <span id="opp-score">0</span>
+            </div>
+        </div>
+
+        <div class="battle-area">
+            <div>
+                <div class="hand" id="my-hand">✊</div>
+                <small style="color: #94a3b8;">Aap</small>
+            </div>
+            <div style="font-weight: bold; color: #64748b;">VS</div>
+            <div>
+                <div class="hand" id="opp-hand">✊</div>
+                <small style="color: #94a3b8;">Friend</small>
+            </div>
+        </div>
+
+        <div class="status-text" id="status-msg">Apna move chunein!</div>
+
+        <div class="choices">
+            <button class="choice-btn" id="btn-stone" onclick="sendMove('stone')">✊</button>
+            <button class="choice-btn" id="btn-paper" onclick="sendMove('paper')">✋</button>
+            <button class="choice-btn" id="btn-scissors" onclick="sendMove('scissors')">✌️</button>
+        </div>
+
+        <button class="reset-btn" onclick="requestReset()">Score Reset Karein</button>
+    </div>
+</div>
+
+<script>
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    const myRoomId = "SPS-" + randomNum;
+    const peer = new Peer(myRoomId);
+
+    let conn = null;
+    let myMove = null;
+    let oppMove = null;
+    let myScore = 0;
+    let oppScore = 0;
+
+    const emojis = { stone: '✊', paper: '✋', scissors: '✌️' };
+
+    peer.on('open', (id) => {
+        document.getElementById('my-room-code').textContent = id;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomToJoin = urlParams.get('room');
+        if (roomToJoin) {
+            document.getElementById('join-code-input').value = roomToJoin;
+            document.getElementById('conn-status').textContent = "Dost ke room se auto-connect ho raha hai...";
+            setTimeout(() => connectToPeer(roomToJoin.toUpperCase()), 600);
+        }
+    });
+
+    peer.on('error', () => {
+        document.getElementById('conn-status').textContent = "Connection error! Code check karein ya page refresh karein.";
+    });
+
+    peer.on('connection', (connection) => {
+        conn = connection;
+        setupConnection();
+    });
+
+    function joinRoom() {
+        const targetId = document.getElementById('join-code-input').value.trim().toUpperCase();
+        if (!targetId) return alert("Pehle Room Code daalein!");
+        document.getElementById('conn-status').textContent = "Connect ho raha hai...";
+        connectToPeer(targetId);
+    }
+
+    function connectToPeer(targetId) {
+        conn = peer.connect(targetId);
+        setupConnection();
+    }
+
+    function setupConnection() {
+        conn.on('open', () => {
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+        });
+
+        conn.on('data', (data) => {
+            if (data.type === 'move') {
+                oppMove = data.choice;
+                if (!myMove) {
+                    document.getElementById('status-msg').textContent = "Dost ne chal chal di hai! Ab aapki baari...";
+                    document.getElementById('opp-hand').textContent = "✅";
+                }
+                checkRound();
+            } else if (data.type === 'reset') {
+                resetScoresUI();
+            }
+        });
+
+        conn.on('close', () => {
+            alert("Dost disconnect ho gaya hai!");
+            window.location.href = window.location.pathname;
+        });
+    }
+
+    function sendMove(choice) {
+        if (myMove) return;
+        myMove = choice;
+        toggleButtons(true);
+        document.getElementById('my-hand').textContent = emojis[choice];
+        conn.send({ type: 'move', choice: choice });
+
+        if (!oppMove) {
+            document.getElementById('status-msg').textContent = "Dost ki chaal ka intezaar hai...";
+        }
+        checkRound();
+    }
+
+    function checkRound() {
+        if (!myMove || !oppMove) return;
+
+        document.getElementById('opp-hand').textContent = emojis[oppMove];
+        const statusEl = document.getElementById('status-msg');
+        statusEl.className = 'status-text';
+
+        if (myMove === oppMove) {
+            statusEl.textContent = "Match Draw! 🤝";
+        } else if (
+            (myMove === 'stone' && oppMove === 'scissors') ||
+            (myMove === 'paper' && oppMove === 'stone') ||
+            (myMove === 'scissors' && oppMove === 'paper')
+        ) {
+            myScore++;
+            document.getElementById('my-score').textContent = myScore;
+            statusEl.textContent = "Aap Jeet Gaye! 🎉";
+            statusEl.classList.add('win');
+        } else {
+            oppScore++;
+            document.getElementById('opp-score').textContent = oppScore;
+            statusEl.textContent = "Dost Jeet Gaya! 😅";
+            statusEl.classList.add('lose');
+        }
+
+        setTimeout(() => {
+            myMove = null;
+            oppMove = null;
+            document.getElementById('my-hand').textContent = '✊';
+            document.getElementById('opp-hand').textContent = '✊';
+            statusEl.className = 'status-text';
+            statusEl.textContent = "Agla round: Apna move chunein!";
+            toggleButtons(false);
+        }, 2200);
+    }
+
+    function requestReset() {
+        resetScoresUI();
+        if (conn) conn.send({ type: 'reset' });
+    }
+
+    function resetScoresUI() {
+        myScore = 0;
+        oppScore = 0;
+        myMove = null;
+        oppMove = null;
+        document.getElementById('my-score').textContent = '0';
+        document.getElementById('opp-score').textContent = '0';
+        document.getElementById('my-hand').textContent = '✊';
+        document.getElementById('opp-hand').textContent = '✊';
+        document.getElementById('status-msg').className = 'status-text';
+        document.getElementById('status-msg').textContent = 'Score Reset! Naya move chunein.';
+        toggleButtons(false);
+    }
+
+    function toggleButtons(disabled) {
+        document.getElementById('btn-stone').disabled = disabled;
+        document.getElementById('btn-paper').disabled = disabled;
+        document.getElementById('btn-scissors').disabled = disabled;
+    }
+
+    function shareLink() {
+        const baseUrl = window.location.origin + window.location.pathname;
+        const inviteUrl = `${baseUrl}?room=${myRoomId}`;
+        if (navigator.share) {
+            navigator.share({
+                title: 'Stone Paper Scissors',
+                text: 'Aao online Stone Paper Scissors khelte hain! Link par tap karo:',
+                url: inviteUrl
+            });
+        } else {
+            navigator.clipboard.writeText(inviteUrl);
+            alert("Invite Link copy ho gaya! WhatsApp par paste karke bhej dein:\n" + inviteUrl);
+        }
+    }
+
+    function copyCode() {
+        navigator.clipboard.writeText(myRoomId);
+        alert("Room Code copy ho gaya: " + myRoomId);
+    }
+</script>
+
+</body>
+      </html>
+      
