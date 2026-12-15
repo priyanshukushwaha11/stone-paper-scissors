@@ -114,7 +114,6 @@
             display: block;
             font-weight: 600;
         }
-        /* Glossy 3D Buttons */
         .btn {
             background: linear-gradient(180deg, #38bdf8, #0284c7);
             color: #ffffff;
@@ -135,14 +134,12 @@
             background: linear-gradient(180deg, #4ade80, #16a34a);
             box-shadow: 0 4px 0 #15803d;
         }
-        .btn-green:active { box-shadow: 0 1px 0 #15803d; }
         .btn-gold {
             background: linear-gradient(180deg, #fbbf24, #d97706);
             color: #1e1b4b;
             box-shadow: 0 4px 0 #92400e;
             text-shadow: none;
         }
-        .btn-gold:active { box-shadow: 0 1px 0 #92400e; }
         .btn-secondary {
             background: linear-gradient(180deg, #475569, #334155);
             box-shadow: 0 4px 0 #1e293b;
@@ -372,7 +369,6 @@
             color: #94a3b8;
         }
 
-        /* 3D Colorful Choice Buttons */
         .choices {
             display: flex;
             justify-content: center;
@@ -506,7 +502,7 @@
                 <option value="5" selected>Mode: Best of 5 (First to 5)</option>
             </select>
             <p style="color: #93c5fd; font-size: 0.8rem; font-weight: bold;">Aapki Permanent Player ID:</p>
-            <div class="code-display" id="my-room-code">SPS-0000</div>
+            <div class="code-display" id="my-room-code">SPS-1001</div>
             <span class="server-pill" id="server-status">🟡 Online server se connect ho raha hai...</span>
             <button class="btn btn-green" onclick="shareLink()">📲 Invite Link Share Karein (WhatsApp)</button>
             <button class="btn btn-secondary" onclick="copyCode()">📋 Player ID Copy Karein</button>
@@ -578,4 +574,6 @@
         </div>
 
         <div class="choices" id="choices-box">
-            <button class="choice-btn" id="btn-stone" onclick="sendMove('stone')">✊<small>STONE</s
+            <button class="choice-btn" id="btn-stone" onclick="sendMove('stone')">✊<small>STONE</small></button>
+            <button class="choice-btn" id="btn-paper" onclick="sendMove('paper')">✋<small>PAPER</small></button>
+            <button class="choice-btn" id="btn-scissors" oncli
