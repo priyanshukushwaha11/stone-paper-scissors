@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stone Paper Scissors Ultimate - Voice, Chat & Online</title>
+    <title>SPS Ultimate - Friends, Voice & Chat</title>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
@@ -47,7 +47,7 @@
             padding: 6px 10px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             transition: 0.2s;
         }
         .icon-btn.active-call {
@@ -63,10 +63,10 @@
         }
         .setup-box {
             background: #0f172a;
-            padding: 14px;
+            padding: 13px;
             border-radius: 14px;
             border: 1px solid #334155;
-            margin-bottom: 12px;
+            margin-bottom: 11px;
         }
         input, select {
             width: 100%;
@@ -76,7 +76,7 @@
             background: #1e293b;
             color: white;
             font-size: 0.95rem;
-            margin-bottom: 9px;
+            margin-bottom: 8px;
             outline: none;
         }
         input:focus, select:focus { border-color: #38bdf8; }
@@ -87,34 +87,95 @@
             letter-spacing: 2px;
         }
         .code-display {
-            font-size: 1.45rem;
+            font-size: 1.4rem;
             font-weight: bold;
             letter-spacing: 3px;
             color: #4ade80;
             background: #1e293b;
-            padding: 8px;
+            padding: 7px;
             border-radius: 8px;
-            margin: 6px 0 10px;
+            margin: 5px 0 9px;
             border: 1px dashed #4ade80;
         }
         .btn {
             background: #38bdf8;
             color: #0f172a;
             border: none;
-            padding: 10px 16px;
-            font-size: 0.95rem;
+            padding: 10px 14px;
+            font-size: 0.92rem;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
             width: 100%;
             transition: 0.2s;
-            margin-top: 5px;
+            margin-top: 4px;
         }
         .btn:hover { background: #7dd3fc; }
         .btn-green { background: #22c55e; color: #052e16; }
         .btn-purple { background: #a855f7; color: white; }
         .btn-secondary { background: #334155; color: white; }
         .hidden { display: none !important; }
+
+        /* Friends List Styling */
+        .friends-section {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 11px;
+            text-align: left;
+        }
+        .friends-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+            color: #38bdf8;
+            font-weight: bold;
+        }
+        .friend-list {
+            max-height: 115px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .friend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1px solid #334155;
+        }
+        .friend-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .friend-name { font-size: 0.9rem; font-weight: bold; color: #f8fafc; }
+        .friend-id { font-size: 0.72rem; color: #94a3b8; }
+        .friend-actions { display: flex; gap: 5px; }
+        .mini-btn {
+            background: #22c55e;
+            color: #052e16;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .mini-del {
+            background: #334155;
+            color: #f87171;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
 
         /* Game Arena */
         .badges-row {
@@ -133,10 +194,7 @@
             font-size: 0.78rem;
             font-weight: bold;
         }
-        .streak-badge {
-            color: #fb923c;
-            border-color: #fb923c;
-        }
+        .streak-badge { color: #fb923c; border-color: #fb923c; }
         .scoreboard {
             display: flex;
             justify-content: space-between;
@@ -232,7 +290,6 @@
         .win { color: #4ade80 !important; }
         .lose { color: #f87171 !important; }
 
-        /* Powerups */
         .powerups-bar {
             display: flex;
             justify-content: center;
@@ -250,10 +307,7 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .power-btn.selected {
-            background: #facc15;
-            color: #0f172a;
-        }
+        .power-btn.selected { background: #facc15; color: #0f172a; }
         .power-btn:disabled {
             opacity: 0.35;
             cursor: not-allowed;
@@ -283,17 +337,16 @@
         }
         .choice-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        /* Chat Section */
         .chat-box {
             background: #0f172a;
             border: 1px solid #334155;
             border-radius: 12px;
             padding: 10px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             text-align: left;
         }
         .chat-messages {
-            max-height: 75px;
+            max-height: 70px;
             overflow-y: auto;
             font-size: 0.82rem;
             margin-bottom: 8px;
@@ -315,15 +368,8 @@
             font-size: 0.85rem;
             cursor: pointer;
         }
-        .chat-input-row {
-            display: flex;
-            gap: 6px;
-        }
-        .chat-input-row input {
-            margin-bottom: 0;
-            padding: 7px 10px;
-            font-size: 0.85rem;
-        }
+        .chat-input-row { display: flex; gap: 6px; }
+        .chat-input-row input { margin-bottom: 0; padding: 7px 10px; font-size: 0.85rem; }
         .chat-send-btn {
             background: #38bdf8;
             color: #0f172a;
@@ -333,8 +379,6 @@
             font-weight: bold;
             cursor: pointer;
         }
-
-        /* History Log */
         .history-box {
             background: #0f172a;
             border: 1px solid #334155;
@@ -342,7 +386,7 @@
             padding: 8px;
             font-size: 0.78rem;
             color: #94a3b8;
-            max-height: 65px;
+            max-height: 60px;
             overflow-y: auto;
             margin-bottom: 10px;
         }
@@ -370,32 +414,42 @@
     <div class="top-bar">
         <h1>SPS Ultimate</h1>
         <div class="top-controls">
-            <button class="icon-btn hidden" id="call-btn" onclick="toggleVoiceCall()" title="Voice Call">🎙️ Call</button>
+            <button class="icon-btn hidden" id="call-btn" onclick="toggleVoiceCall()">🎙️ Call</button>
             <button class="icon-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
         </div>
     </div>
 
-    <!-- Hidden Audio Element for Live Voice Call -->
     <audio id="remote-audio" autoplay></audio>
 
     <!-- LOBBY SCREEN -->
     <div id="lobby-screen">
         <div class="setup-box">
-            <input type="text" id="player-name" placeholder="Apna Naam Likhein (e.g. Priyanshu)" maxlength="14">
+            <input type="text" id="player-name" placeholder="Apna Naam Likhein (e.g. Priyanshu)" maxlength="14" onchange="saveMyProfile()">
             <select id="match-mode">
                 <option value="0">Mode: Free Play (Unlimited)</option>
                 <option value="3">Mode: Best of 3 (First to 3)</option>
                 <option value="5" selected>Mode: Best of 5 (First to 5)</option>
             </select>
-            <p style="color: #94a3b8; font-size: 0.82rem;">Online Room Code:</p>
+            <p style="color: #94a3b8; font-size: 0.8rem;">Aapki Permanent Player ID:</p>
             <div class="code-display" id="my-room-code">Loading...</div>
             <button class="btn btn-green" onclick="shareLink()">Invite Link Share Karein (WhatsApp)</button>
-            <button class="btn btn-secondary" onclick="copyCode()">Code Copy Karein</button>
+            <button class="btn btn-secondary" onclick="copyCode()">Player ID Copy Karein</button>
+        </div>
+
+        <!-- SAVED FRIENDS LIST -->
+        <div class="friends-section">
+            <div class="friends-header">
+                <span>👥 Friends List (Saved)</span>
+                <span id="friend-count" style="color: #94a3b8; font-size: 0.78rem;">0 Friends</span>
+            </div>
+            <div class="friend-list" id="friend-list-box">
+                <p style="font-size: 0.8rem; color: #64748b; text-align: center; padding: 8px;">Abhi koi dost save nahi hai. Pehla match khelte hi dost automatic save ho jayega!</p>
+            </div>
         </div>
 
         <div class="setup-box">
-            <input type="text" id="join-code-input" class="code-input" placeholder="DOST KA CODE (SPS-XXXX)" maxlength="8">
-            <button class="btn" onclick="joinRoom()">Friend ka Room Join Karein</button>
+            <input type="text" id="join-code-input" class="code-input" placeholder="DOST KI ID (SPS-XXXX)" maxlength="8">
+            <button class="btn" onclick="joinRoom()">ID Se Connect Karein</button>
         </div>
 
         <button class="btn btn-purple" onclick="startAIMode()">🤖 Practice vs Smart AI (Offline)</button>
@@ -442,7 +496,6 @@
 
         <div class="status-text" id="status-msg">Apna move chunein!</div>
 
-        <!-- Power-Up Cards -->
         <div class="powerups-bar">
             <button class="power-btn" id="pwr-double" onclick="selectPower('double')">⚡ 2x Points (1)</button>
             <button class="power-btn" id="pwr-shield" onclick="selectPower('shield')">🛡️ Shield (1)</button>
@@ -454,7 +507,6 @@
             <button class="choice-btn" id="btn-scissors" onclick="sendMove('scissors')">✌️</button>
         </div>
 
-        <!-- Live Text & Emoji Chat -->
         <div class="chat-box" id="chat-section">
             <div class="chat-messages" id="chat-messages">
                 <div style="color: #64748b;">Live Chat & Voice Call ready...</div>
@@ -472,7 +524,6 @@
             </div>
         </div>
 
-        <!-- Match History -->
         <div class="history-box" id="history-log">Round History yahan dikhegi...</div>
 
         <button class="reset-btn" onclick="requestReset()">Match Reset Karein</button>
@@ -480,8 +531,22 @@
 </div>
 
 <script>
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const myRoomId = "SPS-" + randomNum;
+    // Permanent Player ID stored in localStorage
+    let myRoomId = localStorage.getItem('sps_permanent_id');
+    if (!myRoomId) {
+        myRoomId = "SPS-" + Math.floor(1000 + Math.random() * 9000);
+        localStorage.setItem('sps_permanent_id', myRoomId);
+    }
+
+    // Load saved player name
+    const savedName = localStorage.getItem('sps_player_name');
+    if (savedName) document.getElementById('player-name').value = savedName;
+
+    function saveMyProfile() {
+        const val = document.getElementById('player-name').value.trim();
+        if (val) localStorage.setItem('sps_player_name', val);
+    }
+
     const peer = new Peer(myRoomId);
 
     let conn = null;
@@ -497,7 +562,7 @@
 
     let myMove = null;
     let oppMove = null;
-    let myPower = null; // 'double' or 'shield'
+    let myPower = null;
     let oppPower = null;
     let usedDouble = false;
     let usedShield = false;
@@ -512,79 +577,18 @@
 
     const emojis = { stone: '✊', paper: '✋', scissors: '✌️' };
 
-    // Sound & Vibration Helper
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(freq, type, duration) {
-        if (!soundEnabled) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+    // Friends List Storage Functions
+    function getFriends() {
+        return JSON.parse(localStorage.getItem('sps_friends_list') || '[]');
     }
 
-    function vibrateDevice(pattern) {
-        if (navigator.vibrate) navigator.vibrate(pattern);
-    }
-
-    function toggleSound() {
-        soundEnabled = !soundEnabled;
-        document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
-    }
-
-    // PeerJS Setup
-    peer.on('open', (id) => {
-        document.getElementById('my-room-code').textContent = id;
-        const urlParams = new URLSearchParams(window.location.search);
-        const roomToJoin = urlParams.get('room');
-        if (roomToJoin) {
-            document.getElementById('join-code-input').value = roomToJoin;
-            document.getElementById('conn-status').textContent = "Invite link mila! Auto-connecting...";
-            setTimeout(() => { if (!conn && !isAIMode) joinRoom(); }, 2000);
+    function saveFriend(id, name) {
+        if (!id || id === myRoomId) return;
+        let friends = getFriends();
+        const existingIndex = friends.findIndex(f => f.id === id);
+        if (existingIndex > -1) {
+            friends[existingIndex].name = name;
+        } else {
+            friends.unshift({ id: id, name: name });
         }
-    });
-
-    peer.on('error', () => {
-        document.getElementById('conn-status').textContent = "Connection error! Code check karein ya refresh karein.";
-    });
-
-    peer.on('connection', (connection) => {
-        isHost = true;
-        conn = connection;
-        setupConnection();
-    });
-
-    // Incoming Voice Call Handler
-    peer.on('call', async (call) => {
-        try {
-            localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            call.answer(localStream);
-            handleCallStream(call);
-            appendChat("System", "📞 Voice Call connect ho gayi!");
-        } catch (err) {
-            alert("Mic permission denied! Voice call ke liye mic allow karein.");
-        }
-    });
-
-    async function toggleVoiceCall() {
-        if (isAIMode) return alert("Voice call sirf 2-player online mode mein kaam karta hai.");
-        const callBtn = document.getElementById('call-btn');
-
-        if (isCallActive) {
-            if (currentCall) currentCall.close();
-            if (localStream) localStream.getTracks().forEach(t => t.stop());
-            isCallActive = false;
-            callBtn.classList.remove('active-call');
-            callBtn.textContent = "🎙️ Call";
-            appendChat("System", "📵 Voice Call end ho gayi.");
-            return;
-        }
-
-        try {
-            localStream = await navigator.mediaDevices.getUserMedia({ audio: 
+    
