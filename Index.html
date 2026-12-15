@@ -3,9 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPS Royal - Online 2 Player Game</title>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <title>SPS Royal v3 - Online & AI</title>
     <style>
         * {
             box-sizing: border-box;
@@ -44,7 +42,14 @@
             font-size: 1.35rem;
             color: #fbbf24;
             text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-            letter-spacing: 0.5px;
+        }
+        .ver-tag {
+            font-size: 0.7rem;
+            background: #0f172a;
+            color: #4ade80;
+            padding: 2px 6px;
+            border-radius: 6px;
+            vertical-align: middle;
         }
         .top-controls { display: flex; gap: 6px; }
         .icon-btn {
@@ -63,12 +68,6 @@
             background: linear-gradient(180deg, #22c55e, #15803d);
             border-color: #86efac;
             box-shadow: 0 3px 0 #14532d;
-            animation: pulse 1.5s infinite;
-        }
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-            70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
         }
         .setup-box {
             background: rgba(15, 23, 42, 0.65);
@@ -105,7 +104,6 @@
             border-radius: 10px;
             margin: 5px 0 4px;
             border: 2px dashed #f59e0b;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.6);
         }
         .server-pill {
             font-size: 0.76rem;
@@ -126,8 +124,6 @@
             width: 100%;
             margin-top: 5px;
             box-shadow: 0 4px 0 #0369a1;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
-            transition: 0.15s;
         }
         .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0369a1; }
         .btn-green {
@@ -138,7 +134,6 @@
             background: linear-gradient(180deg, #fbbf24, #d97706);
             color: #1e1b4b;
             box-shadow: 0 4px 0 #92400e;
-            text-shadow: none;
         }
         .btn-secondary {
             background: linear-gradient(180deg, #475569, #334155);
@@ -193,7 +188,6 @@
             font-size: 0.78rem;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 2px 0 #14532d;
         }
         .mini-del {
             background: #ef4444;
@@ -264,7 +258,6 @@
             font-weight: 900;
             font-size: 1.1rem;
             color: #1e1b4b;
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
         }
         .battle-area {
             display: flex;
@@ -284,7 +277,6 @@
             justify-content: center;
             align-items: center;
             border-radius: 50%;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.5);
         }
         .vs-badge {
             background: linear-gradient(180deg, #ef4444, #b91c1c);
@@ -336,7 +328,6 @@
             min-height: 26px;
             margin-bottom: 12px;
             color: #fde047;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
         }
         .win { color: #4ade80 !important; }
         .lose { color: #fca5a5 !important; }
@@ -356,7 +347,6 @@
             font-size: 0.82rem;
             font-weight: bold;
             cursor: pointer;
-            transition: 0.2s;
         }
         .power-btn.selected {
             background: #fbbf24;
@@ -382,7 +372,6 @@
             border-radius: 18px;
             border: 2px solid rgba(255,255,255,0.4);
             cursor: pointer;
-            transition: 0.15s;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -483,7 +472,7 @@
 
 <div class="card">
     <div class="top-bar">
-        <h1>👑 SPS Royal</h1>
+        <h1>👑 SPS Royal <span class="ver-tag">v3.0</span></h1>
         <div class="top-controls">
             <button class="icon-btn hidden" id="call-btn" onclick="toggleVoiceCall()">🎙️ Call</button>
             <button class="icon-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
@@ -502,8 +491,8 @@
                 <option value="5" selected>Mode: Best of 5 (First to 5)</option>
             </select>
             <p style="color: #93c5fd; font-size: 0.8rem; font-weight: bold;">Aapki Permanent Player ID:</p>
-            <div class="code-display" id="my-room-code">SPS-1001</div>
-            <span class="server-pill" id="server-status">🟡 Online server se connect ho raha hai...</span>
+            <div class="code-display" id="my-room-code">SPS-8421</div>
+            <span class="server-pill" id="server-status">🟡 Online server check ho raha hai...</span>
             <button class="btn btn-green" onclick="shareLink()">📲 Invite Link Share Karein (WhatsApp)</button>
             <button class="btn btn-secondary" onclick="copyCode()">📋 Player ID Copy Karein</button>
         </div>
@@ -576,4 +565,16 @@
         <div class="choices" id="choices-box">
             <button class="choice-btn" id="btn-stone" onclick="sendMove('stone')">✊<small>STONE</small></button>
             <button class="choice-btn" id="btn-paper" onclick="sendMove('paper')">✋<small>PAPER</small></button>
-            <button class="choice-btn" id="btn-scissors" oncli
+            <button class="choice-btn" id="btn-scissors" onclick="sendMove('scissors')">✌️<small>SCISSORS</small></button>
+        </div>
+
+        <div class="chat-box" id="chat-section">
+            <div class="chat-messages" id="chat-messages">
+                <div style="color: #93c5fd;">Live Chat & Voice Call ready...</div>
+            </div>
+            <div class="quick-emojis">
+                <button class="emoji-btn" onclick="sendChat('😂')">😂</button>
+                <button class="emoji-btn" onclick="sendChat('🔥')">🔥</button>
+                <button class="emoji-btn" onclick="sendChat('😱')">😱</button>
+                <button class="emoji-btn" onclick="sendChat('GG! 👏')">GG! 👏</button>
+                <button class=
