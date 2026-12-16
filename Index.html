@@ -66,14 +66,13 @@ input,select{width:100%;padding:9px 11px;border-radius:9px;border:2px solid #3b8
 <body>
 <div class="card">
   <div class="top-bar">
-    <h1>👑 SPS Royal <span class="ver">v4.0</span></h1>
+    <h1>👑 SPS Royal <span class="ver">v4.1</span></h1>
     <div>
       <button class="icon-btn hidden" id="call-btn" onclick="toggleCall()">🎙️ Call</button>
       <button class="icon-btn" id="snd-btn" onclick="toggleSnd()">🔊</button>
     </div>
   </div>
   <audio id="rem-audio" autoplay></audio>
-
   <div id="lobby">
     <div class="box">
       <input type="text" id="pname" placeholder="Apna Naam Likhein (e.g. Priyanshu)" maxlength="14" onchange="saveProf()">
@@ -88,23 +87,19 @@ input,select{width:100%;padding:9px 11px;border-radius:9px;border:2px solid #3b8
       <button class="btn btn-green" onclick="shareLink()">📲 Invite Link Share (WhatsApp)</button>
       <button class="btn btn-gray" onclick="copyId()">📋 Player ID Copy Karein</button>
     </div>
-
     <div class="box">
       <div style="display:flex;justify-content:space-between;font-size:.85rem;color:#fbbf24;font-weight:bold;margin-bottom:6px">
         <span>👥 Saved Friends</span><span id="f-cnt">0</span>
       </div>
       <div class="f-list" id="f-list"></div>
     </div>
-
     <div class="box">
       <input type="text" id="join-id" class="code-input" placeholder="DOST KI ID (SPS-XXXX)" maxlength="8">
       <button class="btn" onclick="joinRoom()">⚡ ID Se Connect Karein</button>
     </div>
-
     <button class="btn btn-gold" onclick="startAI()">🤖 Practice vs Smart AI (Offline)</button>
     <p id="c-stat" style="font-size:.82rem;color:#fde047;margin-top:6px;font-weight:bold"></p>
   </div>
-
   <div id="arena" class="hidden">
     <div style="margin-bottom:6px">
       <span class="badge" id="m-badge">First to 5</span>
@@ -160,7 +155,6 @@ input,select{width:100%;padding:9px 11px;border-radius:9px;border:2px solid #3b8
     <button class="btn btn-gray" style="width:auto;padding:5px 12px;font-size:.75rem" onclick="location.reload()">🏠 Lobby</button>
   </div>
 </div>
-
 <script>
 const g=id=>document.getElementById(id);
 let myId=localStorage.getItem('sps_id');
@@ -196,7 +190,6 @@ function startAI(){
   startTmr();tone(520,'sine',.15);
 }
 
-// Load PeerJS dynamically
 const sc=document.createElement('script');
 sc.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 sc.onload=()=>initPeer();
@@ -306,4 +299,11 @@ function sendTxt(){const v=g('c-in').value.trim();if(v){sendChat(v);g('c-in').va
 function sendChat(m){if(!conn)return;bub('my-bub',m);logC(myName,m);conn.send({t:'chat',m});}
 function logC(s,t){const b=g('c-log');b.innerHTML+=`<div><b style="color:#fbbf24">${s}:</b> ${t}</div>`;b.scrollTop=b.scrollHeight;}
 function bub(id,t){const b=g(id);b.textContent=t;b.classList.remove('hidden');setTimeout(()=>b.classList.add('hidden'),2000);}
-function reqRese
+function reqReset(){resetUI();if(conn)conn.send({t:'reset'});}
+function resetUI(){mySc=opSc=streak=rnd=0;myM=opM=myP=opP=null;uDbl=uShd=false;g('my-sc').textContent=g('op-sc').textContent='0';g('my-h').textContent=g('op-h').textContent='✊';g('win-box').classList.add('hidden');g('ch-box').classList.remove('hidden');g('p-dbl').disabled=g('p-shd').disabled=false;g('h-log').innerHTML="Round History...";g('msg').textContent="Naya Match!";disBtn(false);startTmr();}
+function disBtn(d){g('btn-stone').disabled=g('btn-paper').disabled=g('btn-scissors').disabled=d;}
+function shareLink(){saveProf();const u=`${location.origin}${location.pathname}?room=${myId}`;if(navigator.share)navigator.share({title:'SPS Royal',url:u});else{navigator.clipboard.writeText(u);alert("Link Copied:\n"+u);}}
+function copyId(){navigator.clipboard.writeText(myId);alert("ID Copied: "+myId);}
+</script>
+</body>
+</html>
