@@ -1,580 +1,309 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPS Royal v3 - Online & AI</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-        body {
-            background: radial-gradient(circle at top, #1d4ed8, #0f172a 85%);
-            color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 12px;
-        }
-        .card {
-            background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
-            border: 3px solid #f59e0b;
-            border-radius: 24px;
-            padding: 18px;
-            max-width: 460px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(245, 158, 11, 0.25);
-        }
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid rgba(245, 158, 11, 0.3);
-        }
-        h1 {
-            font-size: 1.35rem;
-            color: #fbbf24;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-        }
-        .ver-tag {
-            font-size: 0.7rem;
-            background: #0f172a;
-            color: #4ade80;
-            padding: 2px 6px;
-            border-radius: 6px;
-            vertical-align: middle;
-        }
-        .top-controls { display: flex; gap: 6px; }
-        .icon-btn {
-            background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-            border: 2px solid #93c5fd;
-            color: white;
-            padding: 6px 10px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            font-weight: bold;
-            box-shadow: 0 3px 0 #1e3a8a;
-        }
-        .icon-btn:active { transform: translateY(2px); box-shadow: none; }
-        .icon-btn.active-call {
-            background: linear-gradient(180deg, #22c55e, #15803d);
-            border-color: #86efac;
-            box-shadow: 0 3px 0 #14532d;
-        }
-        .setup-box {
-            background: rgba(15, 23, 42, 0.65);
-            padding: 13px;
-            border-radius: 16px;
-            border: 1.5px solid rgba(251, 191, 36, 0.4);
-            margin-bottom: 11px;
-        }
-        input, select {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 2px solid #3b82f6;
-            background: #0f172a;
-            color: white;
-            font-size: 0.95rem;
-            margin-bottom: 8px;
-            outline: none;
-        }
-        input:focus, select:focus { border-color: #fbbf24; }
-        .code-input {
-            text-align: center;
-            text-transform: uppercase;
-            font-weight: bold;
-            letter-spacing: 2px;
-        }
-        .code-display {
-            font-size: 1.45rem;
-            font-weight: 900;
-            letter-spacing: 3px;
-            color: #fbbf24;
-            background: #0f172a;
-            padding: 8px;
-            border-radius: 10px;
-            margin: 5px 0 4px;
-            border: 2px dashed #f59e0b;
-        }
-        .server-pill {
-            font-size: 0.76rem;
-            color: #fde047;
-            margin-bottom: 8px;
-            display: block;
-            font-weight: 600;
-        }
-        .btn {
-            background: linear-gradient(180deg, #38bdf8, #0284c7);
-            color: #ffffff;
-            border: none;
-            padding: 11px 14px;
-            font-size: 0.95rem;
-            font-weight: bold;
-            border-radius: 12px;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 5px;
-            box-shadow: 0 4px 0 #0369a1;
-        }
-        .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0369a1; }
-        .btn-green {
-            background: linear-gradient(180deg, #4ade80, #16a34a);
-            box-shadow: 0 4px 0 #15803d;
-        }
-        .btn-gold {
-            background: linear-gradient(180deg, #fbbf24, #d97706);
-            color: #1e1b4b;
-            box-shadow: 0 4px 0 #92400e;
-        }
-        .btn-secondary {
-            background: linear-gradient(180deg, #475569, #334155);
-            box-shadow: 0 4px 0 #1e293b;
-        }
-        .hidden { display: none !important; }
-
-        /* Friends List */
-        .friends-section {
-            background: rgba(15, 23, 42, 0.65);
-            border: 1.5px solid rgba(251, 191, 36, 0.4);
-            border-radius: 16px;
-            padding: 12px;
-            margin-bottom: 11px;
-            text-align: left;
-        }
-        .friends-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            font-size: 0.88rem;
-            color: #fbbf24;
-            font-weight: bold;
-        }
-        .friend-list {
-            max-height: 110px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .friend-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #1e3a8a;
-            padding: 7px 10px;
-            border-radius: 10px;
-            border: 1px solid #3b82f6;
-        }
-        .friend-info { display: flex; flex-direction: column; }
-        .friend-name { font-size: 0.9rem; font-weight: bold; color: #ffffff; }
-        .friend-id { font-size: 0.72rem; color: #93c5fd; }
-        .friend-actions { display: flex; gap: 5px; }
-        .mini-btn {
-            background: linear-gradient(180deg, #4ade80, #16a34a);
-            color: #052e16;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 7px;
-            font-size: 0.78rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .mini-del {
-            background: #ef4444;
-            color: white;
-            border: none;
-            padding: 5px 8px;
-            border-radius: 7px;
-            font-size: 0.78rem;
-            cursor: pointer;
-        }
-
-        /* Game Arena */
-        .badges-row {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-        .badge {
-            background: #0f172a;
-            color: #fbbf24;
-            border: 1.5px solid #f59e0b;
-            padding: 3px 12px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: bold;
-        }
-        .streak-badge {
-            background: #7c2d12;
-            color: #fdba74;
-            border-color: #f97316;
-        }
-        .scoreboard {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: linear-gradient(180deg, #0f172a, #1e293b);
-            padding: 10px 15px;
-            border-radius: 16px;
-            margin-bottom: 12px;
-            border: 2px solid #f59e0b;
-        }
-        .score-box { width: 38%; }
-        .score-box span:first-child {
-            font-size: 0.82rem;
-            color: #93c5fd;
-            font-weight: bold;
-            display: block;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .score-box span:last-child {
-            font-size: 1.9rem;
-            font-weight: 900;
-            color: #fbbf24;
-        }
-        .timer-circle {
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #fef08a, #f59e0b);
-            border: 3px solid #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: 900;
-            font-size: 1.1rem;
-            color: #1e1b4b;
-        }
-        .battle-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 12px 0;
-            padding: 0 16px;
-        }
-        .hand-wrap { position: relative; }
-        .hand {
-            font-size: 3.1rem;
-            background: radial-gradient(circle at top, #3b82f6, #1d4ed8);
-            border: 3px solid #fbbf24;
-            width: 84px;
-            height: 84px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 50%;
-        }
-        .vs-badge {
-            background: linear-gradient(180deg, #ef4444, #b91c1c);
-            color: white;
-            font-weight: 900;
-            padding: 6px 10px;
-            border-radius: 12px;
-            border: 2px solid #fbbf24;
-            font-size: 0.95rem;
-        }
-        .active-power-tag {
-            font-size: 0.72rem;
-            background: #fbbf24;
-            color: #1e1b4b;
-            font-weight: bold;
-            padding: 2px 8px;
-            border-radius: 10px;
-            margin-top: 4px;
-            display: inline-block;
-        }
-        .chat-bubble {
-            position: absolute;
-            top: -18px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #ffffff;
-            color: #0f172a;
-            font-weight: bold;
-            font-size: 0.8rem;
-            padding: 4px 10px;
-            border-radius: 12px;
-            border: 2px solid #f59e0b;
-            white-space: nowrap;
-            max-width: 150px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            z-index: 10;
-        }
-        .shake { animation: shake 0.4s ease-in-out; }
-        @keyframes shake {
-            0%, 100% { transform: translateY(0); }
-            25% { transform: translateY(-10px); }
-            50% { transform: translateY(0); }
-            75% { transform: translateY(-10px); }
-        }
-        .status-text {
-            font-size: 1.05rem;
-            font-weight: bold;
-            min-height: 26px;
-            margin-bottom: 12px;
-            color: #fde047;
-        }
-        .win { color: #4ade80 !important; }
-        .lose { color: #fca5a5 !important; }
-
-        .powerups-bar {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-        .power-btn {
-            background: #0f172a;
-            border: 2px solid #fbbf24;
-            color: #fbbf24;
-            padding: 6px 12px;
-            border-radius: 12px;
-            font-size: 0.82rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .power-btn.selected {
-            background: #fbbf24;
-            color: #1e1b4b;
-        }
-        .power-btn:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-            border-color: #64748b;
-            color: #94a3b8;
-        }
-
-        .choices {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-        .choice-btn {
-            font-size: 1.9rem;
-            width: 76px;
-            height: 76px;
-            border-radius: 18px;
-            border: 2px solid rgba(255,255,255,0.4);
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: white;
-        }
-        .choice-btn small { font-size: 0.68rem; font-weight: bold; margin-top: 2px; }
-        #btn-stone {
-            background: linear-gradient(180deg, #f87171, #dc2626);
-            box-shadow: 0 5px 0 #991b1b;
-        }
-        #btn-paper {
-            background: linear-gradient(180deg, #60a5fa, #2563eb);
-            box-shadow: 0 5px 0 #1e40af;
-        }
-        #btn-scissors {
-            background: linear-gradient(180deg, #4ade80, #16a34a);
-            box-shadow: 0 5px 0 #166534;
-        }
-        .choice-btn:active:not(:disabled) {
-            transform: translateY(4px);
-            box-shadow: 0 1px 0 #000;
-        }
-        .choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .chat-box {
-            background: rgba(15, 23, 42, 0.75);
-            border: 1.5px solid rgba(251, 191, 36, 0.4);
-            border-radius: 14px;
-            padding: 10px;
-            margin-bottom: 10px;
-            text-align: left;
-        }
-        .chat-messages {
-            max-height: 68px;
-            overflow-y: auto;
-            font-size: 0.82rem;
-            margin-bottom: 7px;
-            color: #e2e8f0;
-        }
-        .chat-messages div { margin-bottom: 3px; }
-        .quick-emojis {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 7px;
-            justify-content: center;
-        }
-        .emoji-btn {
-            background: #1e3a8a;
-            border: 1px solid #3b82f6;
-            color: white;
-            padding: 4px 9px;
-            border-radius: 14px;
-            font-size: 0.82rem;
-            cursor: pointer;
-        }
-        .chat-input-row { display: flex; gap: 6px; }
-        .chat-input-row input { margin-bottom: 0; padding: 7px 10px; font-size: 0.85rem; }
-        .chat-send-btn {
-            background: linear-gradient(180deg, #fbbf24, #d97706);
-            color: #1e1b4b;
-            border: none;
-            border-radius: 8px;
-            padding: 0 14px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .history-box {
-            background: rgba(15, 23, 42, 0.65);
-            border: 1px solid rgba(251, 191, 36, 0.3);
-            border-radius: 10px;
-            padding: 7px;
-            font-size: 0.76rem;
-            color: #cbd5e1;
-            max-height: 55px;
-            overflow-y: auto;
-            margin-bottom: 10px;
-        }
-        .winner-banner {
-            background: #0f172a;
-            border: 2px solid #fbbf24;
-            padding: 14px;
-            border-radius: 16px;
-            margin-bottom: 12px;
-        }
-        .reset-btn {
-            background: transparent;
-            border: 1px solid #93c5fd;
-            color: #93c5fd;
-            padding: 5px 12px;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            cursor: pointer;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPS Royal v4</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:radial-gradient(circle at top,#1d4ed8,#0f172a 85%);color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px}
+.card{background:linear-gradient(180deg,#1e3a8a,#172554);border:3px solid #f59e0b;border-radius:22px;padding:16px;max-width:440px;width:100%;text-align:center;box-shadow:0 15px 35px rgba(0,0,0,.7)}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid rgba(245,158,11,.3)}
+h1{font-size:1.3rem;color:#fbbf24}
+.ver{font-size:.7rem;background:#0f172a;color:#4ade80;padding:2px 6px;border-radius:6px}
+.icon-btn{background:#2563eb;border:2px solid #93c5fd;color:#fff;padding:5px 9px;border-radius:9px;cursor:pointer;font-weight:bold}
+.active-call{background:#16a34a!important;border-color:#86efac!important}
+.box{background:rgba(15,23,42,.68);padding:12px;border-radius:14px;border:1.5px solid rgba(251,191,36,.4);margin-bottom:10px}
+input,select{width:100%;padding:9px 11px;border-radius:9px;border:2px solid #3b82f6;background:#0f172a;color:#fff;font-size:.95rem;margin-bottom:8px;outline:none}
+.code-input{text-align:center;text-transform:uppercase;font-weight:bold;letter-spacing:2px}
+.code-box{font-size:1.4rem;font-weight:900;letter-spacing:3px;color:#fbbf24;background:#0f172a;padding:7px;border-radius:9px;margin:4px 0;border:2px dashed #f59e0b}
+.pill{font-size:.76rem;color:#fde047;margin-bottom:8px;display:block;font-weight:600}
+.btn{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border:none;padding:10px;font-size:.92rem;font-weight:bold;border-radius:11px;cursor:pointer;width:100%;margin-top:4px;box-shadow:0 3px 0 #0369a1}
+.btn:active{transform:translateY(2px)}
+.btn-green{background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 3px 0 #15803d}
+.btn-gold{background:linear-gradient(180deg,#fbbf24,#d97706);color:#1e1b4b;box-shadow:0 3px 0 #92400e}
+.btn-gray{background:#334155;box-shadow:0 3px 0 #1e293b}
+.hidden{display:none!important}
+.f-list{max-height:95px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;text-align:left}
+.f-item{display:flex;justify-content:space-between;align-items:center;background:#1e3a8a;padding:6px 9px;border-radius:8px;border:1px solid #3b82f6;font-size:.85rem}
+.mini-btn{background:#22c55e;color:#052e16;border:none;padding:4px 8px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:.75rem}
+.mini-del{background:#ef4444;color:#fff;border:none;padding:4px 7px;border-radius:6px;cursor:pointer;font-size:.75rem;margin-left:4px}
+.scoreboard{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:10px 14px;border-radius:14px;margin:10px 0;border:2px solid #f59e0b}
+.s-box{width:38%}
+.s-box span:first-child{font-size:.8rem;color:#93c5fd;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-box span:last-child{font-size:1.8rem;font-weight:900;color:#fbbf24}
+.timer{width:44px;height:44px;border-radius:50%;background:#f59e0b;border:3px solid #fff;display:flex;justify-content:center;align-items:center;font-weight:900;color:#1e1b4b}
+.arena{display:flex;justify-content:space-between;align-items:center;margin:12px 0;padding:0 14px}
+.hand-wrap{position:relative}
+.hand{font-size:3rem;background:#1d4ed8;border:3px solid #fbbf24;width:80px;height:80px;display:flex;justify-content:center;align-items:center;border-radius:50%}
+.vs{background:#dc2626;padding:5px 9px;border-radius:10px;border:2px solid #fbbf24;font-weight:900;font-size:.9rem}
+.bubble{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#fff;color:#0f172a;font-weight:bold;font-size:.78rem;padding:3px 8px;border-radius:10px;border:2px solid #f59e0b;white-space:nowrap;z-index:10}
+.status{font-size:1rem;font-weight:bold;min-height:24px;margin-bottom:10px;color:#fde047}
+.win{color:#4ade80!important}.lose{color:#fca5a5!important}
+.pwr-row{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.pwr-btn{background:#0f172a;border:2px solid #fbbf24;color:#fbbf24;padding:5px 10px;border-radius:10px;font-size:.8rem;font-weight:bold;cursor:pointer}
+.pwr-btn.sel{background:#fbbf24;color:#1e1b4b}
+.pwr-btn:disabled{opacity:.35}
+.choices{display:flex;justify-content:center;gap:10px;margin-bottom:12px}
+.c-btn{font-size:1.8rem;width:74px;height:74px;border-radius:16px;border:2px solid rgba(255,255,255,.4);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.c-btn small{font-size:.65rem;font-weight:bold}
+#btn-stone{background:#dc2626;box-shadow:0 4px 0 #991b1b}
+#btn-paper{background:#2563eb;box-shadow:0 4px 0 #1e40af}
+#btn-scissors{background:#16a34a;box-shadow:0 4px 0 #166534}
+.c-btn:disabled{opacity:.4}
+.chat-box{background:rgba(15,23,42,.75);border:1.5px solid rgba(251,191,36,.4);border-radius:12px;padding:8px;margin-bottom:8px;text-align:left}
+.chat-log{max-height:60px;overflow-y:auto;font-size:.8rem;margin-bottom:6px;color:#e2e8f0}
+.emojis{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
+.e-btn{background:#1e3a8a;border:1px solid #3b82f6;color:#fff;padding:3px 8px;border-radius:12px;font-size:.8rem;cursor:pointer}
+.c-row{display:flex;gap:5px}
+.c-row input{margin:0;padding:6px 9px;font-size:.82rem}
+.c-send{background:#f59e0b;color:#1e1b4b;border:none;border-radius:8px;padding:0 12px;font-weight:bold;cursor:pointer}
+.hist{background:rgba(15,23,42,.65);border-radius:9px;padding:6px;font-size:.75rem;color:#cbd5e1;max-height:50px;overflow-y:auto;margin-bottom:8px}
+.banner{background:#0f172a;border:2px solid #fbbf24;padding:12px;border-radius:14px;margin-bottom:10px}
+.badge{background:#0f172a;color:#fbbf24;border:1px solid #f59e0b;padding:2px 10px;border-radius:15px;font-size:.75rem;font-weight:bold}
+</style>
 </head>
 <body>
-
 <div class="card">
-    <div class="top-bar">
-        <h1>👑 SPS Royal <span class="ver-tag">v3.0</span></h1>
-        <div class="top-controls">
-            <button class="icon-btn hidden" id="call-btn" onclick="toggleVoiceCall()">🎙️ Call</button>
-            <button class="icon-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
-        </div>
+  <div class="top-bar">
+    <h1>👑 SPS Royal <span class="ver">v4.0</span></h1>
+    <div>
+      <button class="icon-btn hidden" id="call-btn" onclick="toggleCall()">🎙️ Call</button>
+      <button class="icon-btn" id="snd-btn" onclick="toggleSnd()">🔊</button>
+    </div>
+  </div>
+  <audio id="rem-audio" autoplay></audio>
+
+  <div id="lobby">
+    <div class="box">
+      <input type="text" id="pname" placeholder="Apna Naam Likhein (e.g. Priyanshu)" maxlength="14" onchange="saveProf()">
+      <select id="mode">
+        <option value="0">Mode: Free Play (Unlimited)</option>
+        <option value="3">Mode: Best of 3 (First to 3)</option>
+        <option value="5" selected>Mode: Best of 5 (First to 5)</option>
+      </select>
+      <div style="font-size:.78rem;color:#93c5fd;font-weight:bold">Aapki Permanent Player ID:</div>
+      <div class="code-box" id="my-id">Generating...</div>
+      <span class="pill" id="srv-stat">🟡 Online server check ho raha hai...</span>
+      <button class="btn btn-green" onclick="shareLink()">📲 Invite Link Share (WhatsApp)</button>
+      <button class="btn btn-gray" onclick="copyId()">📋 Player ID Copy Karein</button>
     </div>
 
-    <audio id="remote-audio" autoplay></audio>
-
-    <!-- LOBBY SCREEN -->
-    <div id="lobby-screen">
-        <div class="setup-box">
-            <input type="text" id="player-name" placeholder="Apna Naam Likhein (e.g. Priyanshu)" maxlength="14" onchange="saveMyProfile()">
-            <select id="match-mode">
-                <option value="0">Mode: Free Play (Unlimited)</option>
-                <option value="3">Mode: Best of 3 (First to 3)</option>
-                <option value="5" selected>Mode: Best of 5 (First to 5)</option>
-            </select>
-            <p style="color: #93c5fd; font-size: 0.8rem; font-weight: bold;">Aapki Permanent Player ID:</p>
-            <div class="code-display" id="my-room-code">SPS-8421</div>
-            <span class="server-pill" id="server-status">🟡 Online server check ho raha hai...</span>
-            <button class="btn btn-green" onclick="shareLink()">📲 Invite Link Share Karein (WhatsApp)</button>
-            <button class="btn btn-secondary" onclick="copyCode()">📋 Player ID Copy Karein</button>
-        </div>
-
-        <!-- SAVED FRIENDS LIST -->
-        <div class="friends-section">
-            <div class="friends-header">
-                <span>👥 Friends List (Saved)</span>
-                <span id="friend-count" style="color: #93c5fd; font-size: 0.78rem;">0 Friends</span>
-            </div>
-            <div class="friend-list" id="friend-list-box">
-                <p style="font-size: 0.8rem; color: #93c5fd; text-align: center; padding: 8px;">Abhi koi dost save nahi hai. Pehla match khelte hi dost automatic save ho jayega!</p>
-            </div>
-        </div>
-
-        <div class="setup-box">
-            <input type="text" id="join-code-input" class="code-input" placeholder="DOST KI ID (SPS-XXXX)" maxlength="8">
-            <button class="btn" onclick="joinRoom()">⚡ ID Se Connect Karein</button>
-        </div>
-
-        <button class="btn btn-gold" onclick="startAIMode()">🤖 Practice vs Smart AI (Offline)</button>
-        <p id="conn-status" style="font-size: 0.85rem; color: #fde047; margin-top: 8px; font-weight: bold;"></p>
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;font-size:.85rem;color:#fbbf24;font-weight:bold;margin-bottom:6px">
+        <span>👥 Saved Friends</span><span id="f-cnt">0</span>
+      </div>
+      <div class="f-list" id="f-list"></div>
     </div>
 
-    <!-- GAME SCREEN -->
-    <div id="game-screen" class="hidden">
-        <div class="badges-row">
-            <span class="badge" id="mode-display">First to 5</span>
-            <span class="badge streak-badge hidden" id="streak-badge">🔥 0x Streak</span>
-        </div>
+    <div class="box">
+      <input type="text" id="join-id" class="code-input" placeholder="DOST KI ID (SPS-XXXX)" maxlength="8">
+      <button class="btn" onclick="joinRoom()">⚡ ID Se Connect Karein</button>
+    </div>
 
-        <div id="series-winner-box" class="winner-banner hidden">
-            <h2 id="series-winner-text" style="color: #4ade80; margin-bottom: 8px; font-size: 1.2rem;">🏆 Winner!</h2>
-            <button class="btn btn-green" onclick="requestReset()">🔄 Rematch Khelein</button>
-        </div>
+    <button class="btn btn-gold" onclick="startAI()">🤖 Practice vs Smart AI (Offline)</button>
+    <p id="c-stat" style="font-size:.82rem;color:#fde047;margin-top:6px;font-weight:bold"></p>
+  </div>
 
-        <div class="scoreboard">
-            <div class="score-box">
-                <span id="my-name-label">Aap</span>
-                <span id="my-score">0</span>
-            </div>
-            <div class="timer-circle" id="timer-display">10</div>
-            <div class="score-box">
-                <span id="opp-name-label">Friend</span>
-                <span id="opp-score">0</span>
-            </div>
-        </div>
+  <div id="arena" class="hidden">
+    <div style="margin-bottom:6px">
+      <span class="badge" id="m-badge">First to 5</span>
+      <span class="badge hidden" id="st-badge" style="color:#fb923c;border-color:#fb923c">🔥 0x</span>
+    </div>
+    <div id="win-box" class="banner hidden">
+      <h3 id="win-txt" style="color:#4ade80;margin-bottom:8px">🏆 Winner!</h3>
+      <button class="btn btn-green" onclick="reqReset()">🔄 Rematch</button>
+    </div>
+    <div class="scoreboard">
+      <div class="s-box"><span id="my-lbl">Aap</span><span id="my-sc">0</span></div>
+      <div class="timer" id="tmr">10</div>
+      <div class="s-box"><span id="op-lbl">Friend</span><span id="op-sc">0</span></div>
+    </div>
+    <div class="arena">
+      <div class="hand-wrap">
+        <div id="my-bub" class="bubble hidden"></div>
+        <div class="hand" id="my-h">✊</div>
+        <div id="my-pwr-tag" style="font-size:.7rem;color:#fbbf24;font-weight:bold"></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="hand-wrap">
+        <div id="op-bub" class="bubble hidden"></div>
+        <div class="hand" id="op-h">✊</div>
+        <div id="op-pwr-tag" style="font-size:.7rem;color:#fbbf24;font-weight:bold"></div>
+      </div>
+    </div>
+    <div class="status" id="msg">Apna move chunein!</div>
+    <div class="pwr-row">
+      <button class="pwr-btn" id="p-dbl" onclick="selPwr('double')">⚡ 2x Points (1)</button>
+      <button class="pwr-btn" id="p-shd" onclick="selPwr('shield')">🛡️ Shield (1)</button>
+    </div>
+    <div class="choices" id="ch-box">
+      <button class="c-btn" id="btn-stone" onclick="move('stone')">✊<small>STONE</small></button>
+      <button class="c-btn" id="btn-paper" onclick="move('paper')">✋<small>PAPER</small></button>
+      <button class="c-btn" id="btn-scissors" onclick="move('scissors')">✌️<small>SCISSORS</small></button>
+    </div>
+    <div class="chat-box" id="chat-sec">
+      <div class="chat-log" id="c-log"></div>
+      <div class="emojis">
+        <button class="e-btn" onclick="sendChat('😂')">😂</button>
+        <button class="e-btn" onclick="sendChat('🔥')">🔥</button>
+        <button class="e-btn" onclick="sendChat('😱')">😱</button>
+        <button class="e-btn" onclick="sendChat('GG! 👏')">GG!</button>
+      </div>
+      <div class="c-row">
+        <input type="text" id="c-in" placeholder="Message..." maxlength="50" onkeypress="if(event.key==='Enter')sendTxt()">
+        <button class="c-send" onclick="sendTxt()">Send</button>
+      </div>
+    </div>
+    <div class="hist" id="h-log">Round History...</div>
+    <button class="btn btn-gray" style="width:auto;padding:5px 12px;font-size:.75rem" onclick="reqReset()">Reset</button>
+    <button class="btn btn-gray" style="width:auto;padding:5px 12px;font-size:.75rem" onclick="location.reload()">🏠 Lobby</button>
+  </div>
+</div>
 
-        <div class="battle-area">
-            <div class="hand-wrap">
-                <div id="my-bubble" class="chat-bubble hidden"></div>
-                <div class="hand" id="my-hand">✊</div>
-                <div id="my-power-indicator" class="active-power-tag hidden"></div>
-            </div>
-            <div class="vs-badge">VS</div>
-            <div class="hand-wrap">
-                <div id="opp-bubble" class="chat-bubble hidden"></div>
-                <div class="hand" id="opp-hand">✊</div>
-                <div id="opp-power-indicator" class="active-power-tag hidden"></div>
-            </div>
-        </div>
+<script>
+const g=id=>document.getElementById(id);
+let myId=localStorage.getItem('sps_id');
+if(!myId||!/^SPS-\d{4}$/.test(myId)){myId="SPS-"+Math.floor(1000+Math.random()*9000);localStorage.setItem('sps_id',myId);}
+g('my-id').textContent=myId;
+if(localStorage.getItem('sps_name'))g('pname').value=localStorage.getItem('sps_name');
+function saveProf(){const v=g('pname').value.trim();if(v)localStorage.setItem('sps_name',v);}
 
-        <div class="status-text" id="status-msg">Apna move chunein!</div>
+let peer=null,ready=false,conn=null,callObj=null,stream=null,inCall=false;
+let isHost=true,isAI=false,myName="Player 1",opName="Player 2",target=5;
+let myM=null,opM=null,myP=null,opP=null,uDbl=false,uShd=false;
+let mySc=0,opSc=0,streak=0,rnd=0,tmrInt=null,tLeft=10,snd=true;
+const emo={stone:'✊',paper:'✋',scissors:'✌️'};
 
-        <div class="powerups-bar">
-            <button class="power-btn" id="pwr-double" onclick="selectPower('double')">⚡ 2x Points (1)</button>
-            <button class="power-btn" id="pwr-shield" onclick="selectPower('shield')">🛡️ Shield (1)</button>
-        </div>
+function tone(f,t,d){if(!snd)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),gn=c.createGain();o.type=t;o.frequency.value=f;gn.gain.setValueAtTime(.12,c.currentTime);gn.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(gn);gn.connect(c.destination);o.start();o.stop(c.currentTime+d);}catch(e){}}
+function toggleSnd(){snd=!snd;g('snd-btn').textContent=snd?'🔊':'🔇';}
 
-        <div class="choices" id="choices-box">
-            <button class="choice-btn" id="btn-stone" onclick="sendMove('stone')">✊<small>STONE</small></button>
-            <button class="choice-btn" id="btn-paper" onclick="sendMove('paper')">✋<small>PAPER</small></button>
-            <button class="choice-btn" id="btn-scissors" onclick="sendMove('scissors')">✌️<small>SCISSORS</small></button>
-        </div>
+function renderFriends(){
+  const list=JSON.parse(localStorage.getItem('sps_fr')||'[]');
+  g('f-cnt').textContent=list.length;
+  g('f-list').innerHTML=list.length?list.map(f=>`<div class="f-item"><div><b>${f.n}</b> <small style="color:#93c5fd">(${f.i})</small></div><div><button class="mini-btn" onclick="g('join-id').value='${f.i}';joinRoom()">⚡ Play</button><button class="mini-del" onclick="delFr('${f.i}')">✕</button></div></div>`).join(''):'<div style="font-size:.78rem;color:#93c5fd;text-align:center">Koi friend save nahi hai.</div>';
+}
+function saveFr(i,n){if(!i||i===myId)return;let l=JSON.parse(localStorage.getItem('sps_fr')||'[]');const x=l.findIndex(f=>f.i===i);if(x>-1)l[x].n=n;else l.unshift({i,n});localStorage.setItem('sps_fr',JSON.stringify(l));renderFriends();}
+function delFr(i){let l=JSON.parse(localStorage.getItem('sps_fr')||'[]').filter(f=>f.i!==i);localStorage.setItem('sps_fr',JSON.stringify(l));renderFriends();}
+renderFriends();
 
-        <div class="chat-box" id="chat-section">
-            <div class="chat-messages" id="chat-messages">
-                <div style="color: #93c5fd;">Live Chat & Voice Call ready...</div>
-            </div>
-            <div class="quick-emojis">
-                <button class="emoji-btn" onclick="sendChat('😂')">😂</button>
-                <button class="emoji-btn" onclick="sendChat('🔥')">🔥</button>
-                <button class="emoji-btn" onclick="sendChat('😱')">😱</button>
-                <button class="emoji-btn" onclick="sendChat('GG! 👏')">GG! 👏</button>
-                <button class=
+function startAI(){
+  isAI=true;isHost=true;saveProf();
+  myName=g('pname').value.trim()||"Aap";opName="Smart AI 🤖";target=parseInt(g('mode').value);
+  g('my-lbl').textContent=myName;g('op-lbl').textContent=opName;
+  g('lobby').classList.add('hidden');g('arena').classList.remove('hidden');g('chat-sec').classList.add('hidden');
+  g('m-badge').textContent=target===0?"Free Play":`First to ${target} Wins`;
+  startTmr();tone(520,'sine',.15);
+}
+
+// Load PeerJS dynamically
+const sc=document.createElement('script');
+sc.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+sc.onload=()=>initPeer();
+sc.onerror=()=>{g('srv-stat').textContent="🔴 Network block hai — Smart AI khelein ya DNS 1.1.1.1 lagayein.";g('srv-stat').style.color="#fca5a5";};
+document.body.appendChild(sc);
+
+function initPeer(){
+  peer=new Peer(myId,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}});
+  setTimeout(()=>{if(!ready){g('srv-stat').textContent="⚠️ Server slow hai — Smart AI offline khelein.";g('srv-stat').style.color="#fb923c";}},7000);
+  peer.on('open',id=>{
+    ready=true;g('srv-stat').textContent="🟢 Online Ready!";g('srv-stat').style.color="#4ade80";
+    const r=new URLSearchParams(location.search).get('room');
+    if(r&&r!==myId){g('join-id').value=r;setTimeout(()=>{if(!conn&&!isAI)joinRoom();},1200);}
+  });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){myId="SPS-"+Math.floor(1000+Math.random()*9000);localStorage.setItem('sps_id',myId);g('my-id').textContent=myId;peer.destroy();initPeer();}
+    else g('c-stat').textContent="Error: "+e.type;
+  });
+  peer.on('connection',c=>{isHost=true;conn=c;setupConn();});
+  peer.on('call',async c=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});c.answer(stream);onStream(c);}catch(e){alert("Mic allow karein");}});
+}
+
+function joinRoom(){
+  if(!ready)return alert("Online server connect nahi hai! Upar status dekhein ya Smart AI khelein.");
+  const t=g('join-id').value.trim().toUpperCase();
+  if(!t||t===myId)return alert("Sahi Dost ki ID daalein!");
+  isHost=false;g('c-stat').textContent="Connecting to "+t+"...";
+  conn=peer.connect(t,{reliable:true});setupConn();
+}
+
+function setupConn(){
+  conn.on('open',()=>{
+    saveProf();myName=g('pname').value.trim()||(isHost?"Player 1":"Player 2");target=parseInt(g('mode').value);
+    g('my-lbl').textContent=myName;g('lobby').classList.add('hidden');g('arena').classList.remove('hidden');g('call-btn').classList.remove('hidden');
+    conn.send({t:'intro',id:myId,n:myName,m:isHost?target:null});
+    if(isHost)g('m-badge').textContent=target===0?"Free Play":`First to ${target} Wins`;
+    startTmr();
+  });
+  conn.on('data',d=>{
+    if(d.t==='intro'){opName=d.n;g('op-lbl').textContent=opName;saveFr(d.id||conn.peer,opName);if(!isHost&&d.m!==null){target=d.m;g('m-badge').textContent=target===0?"Free Play":`First to ${target} Wins`;}}
+    else if(d.t==='move'){opM=d.c;opP=d.p;if(!myM){g('msg').textContent=opName+" ne chal chal di!";g('op-h').textContent="✅";}check();}
+    else if(d.t==='chat'){bub('op-bub',d.m);logC(opName,d.m);}
+    else if(d.t==='reset')resetUI();
+  });
+  conn.on('close',()=>{alert("Friend disconnected!");location.reload();});
+}
+
+async function toggleCall(){
+  if(inCall){if(callObj)callObj.close();if(stream)stream.getTracks().forEach(t=>t.stop());inCall=false;g('call-btn').classList.remove('active-call');g('call-btn').textContent="🎙️ Call";return;}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});onStream(peer.call(conn.peer,stream));}catch(e){alert("Mic permission allow karein");}
+}
+function onStream(c){callObj=c;inCall=true;g('call-btn').classList.add('active-call');g('call-btn').textContent="🔴 End";c.on('stream',s=>{g('rem-audio').srcObject=s;});}
+
+function selPwr(t){
+  if(myM||(t==='double'&&uDbl)||(t==='shield'&&uShd))return;
+  myP=(myP===t)?null:t;
+  g('p-dbl').classList.toggle('sel',myP==='double');g('p-shd').classList.toggle('sel',myP==='shield');
+  g('my-pwr-tag').textContent=myP?(myP==='double'?'⚡ 2x Active':'🛡️ Shield Active'):'';
+}
+
+function startTmr(){
+  clearInterval(tmrInt);tLeft=10;g('tmr').textContent=tLeft;
+  tmrInt=setInterval(()=>{tLeft--;g('tmr').textContent=tLeft;if(tLeft<=0){clearInterval(tmrInt);if(!myM)move(['stone','paper','scissors'][Math.floor(Math.random()*3)]);}},1000);
+}
+
+function move(c){
+  if(myM)return;myM=c;tone(440,'sine',.1);disBtn(true);g('my-h').textContent=emo[c];
+  if(myP==='double'){uDbl=true;g('p-dbl').disabled=true;}
+  if(myP==='shield'){uShd=true;g('p-shd').disabled=true;}
+  if(isAI){opM=['stone','paper','scissors'][Math.floor(Math.random()*3)];opP=null;check();}
+  else{conn.send({t:'move',c,p:myP});if(!opM)g('msg').textContent=opName+" ka intezaar...";check();}
+}
+
+function check(){
+  if(!myM||!opM)return;clearInterval(tmrInt);
+  setTimeout(()=>{
+    g('op-h').textContent=emo[opM];
+    if(opP)g('op-pwr-tag').textContent=opP==='double'?'⚡ 2x':'🛡️ Shield';
+    rnd++;let res="";const m=g('msg');m.className='status';
+    if(myM===opM){m.textContent="Draw! 🤝";res="Draw";tone(350,'triangle',.2);}
+    else if((myM==='stone'&&opM==='scissors')||(myM==='paper'&&opM==='stone')||(myM==='scissors'&&opM==='paper')){
+      if(opP==='shield'){m.textContent=opName+" ne Shield use kiya! 🛡️";res="Blocked";}
+      else{const pt=myP==='double'?2:1;mySc+=pt;streak++;g('my-sc').textContent=mySc;m.textContent=`${myName} Jeet Gaye (+${pt}) 🎉`;m.classList.add('win');res=`+${pt} Win`;tone(650,'sine',.25);}
+    }else{
+      if(myP==='shield'){m.textContent="Shield ne point bacha liya! 🛡️";res="Saved";}
+      else{const pt=opP==='double'?2:1;opSc+=pt;streak=0;g('op-sc').textContent=opSc;m.textContent=`${opName} Jeet Gaya (+${pt}) 😅`;m.classList.add('lose');res="Lost";tone(220,'sawtooth',.25);}
+    }
+    g('st-badge').classList.toggle('hidden',streak<2);g('st-badge').textContent=`🔥 ${streak}x Streak`;
+    if(rnd===1)g('h-log').innerHTML="";
+    g('h-log').innerHTML=`<div>R${rnd}: ${emo[myM]} vs ${emo[opM]} (${res})</div>`+g('h-log').innerHTML;
+
+    if(target>0&&(mySc>=target||opSc>=target)){
+      g('win-box').classList.remove('hidden');g('ch-box').classList.add('hidden');
+      g('win-txt').textContent=mySc>=target?`🏆 ${myName} Jeet Gaye!`:`🏆 ${opName} Jeet Gaya!`;
+      return;
+    }
+    setTimeout(()=>{
+      myM=opM=myP=opP=null;g('my-h').textContent=g('op-h').textContent='✊';
+      g('my-pwr-tag').textContent=g('op-pwr-tag').textContent='';
+      g('p-dbl').classList.remove('sel');g('p-shd').classList.remove('sel');
+      m.className='status';m.textContent="Agla round: Move chunein!";disBtn(false);startTmr();
+    },1800);
+  },300);
+}
+
+function sendTxt(){const v=g('c-in').value.trim();if(v){sendChat(v);g('c-in').value="";}}
+function sendChat(m){if(!conn)return;bub('my-bub',m);logC(myName,m);conn.send({t:'chat',m});}
+function logC(s,t){const b=g('c-log');b.innerHTML+=`<div><b style="color:#fbbf24">${s}:</b> ${t}</div>`;b.scrollTop=b.scrollHeight;}
+function bub(id,t){const b=g(id);b.textContent=t;b.classList.remove('hidden');setTimeout(()=>b.classList.add('hidden'),2000);}
+function reqRese
